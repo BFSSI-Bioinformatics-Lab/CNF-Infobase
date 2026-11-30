@@ -179,15 +179,23 @@ export class TextTools {
     // compareLettersFirst(textA, textB): Compares 2 texts so that the texts that start with a letter come before
     //  the texts that start with a number or some other character
     // Note: Numbers are compared by their value (e.g. "4:0" comes before "10:0")
+    // - a missing text (null or undefined) is treated as an empty text
     static compareLettersFirst(textA, textB) {
-        textA = textA.trim();
-        textB = textB.trim();
+        textA = String(textA ?? "").trim();
+        textB = String(textB ?? "").trim();
 
-        const startsWithLetterA = /^\p{L}/u.test(textA);
-        const startsWithLetterB = /^\p{L}/u.test(textB);
+        const startsWithLetterA = TextTools.startsWithLetter(textA);
+        const startsWithLetterB = TextTools.startsWithLetter(textB);
         if (startsWithLetterA != startsWithLetterB) return startsWithLetterA ? -1 : 1;
 
         return textA.localeCompare(textB, undefined, {numeric: true});
+    }
+
+    // startsWithLetter(text): Whether a text starts with a letter (including letters with accents, like "É")
+    // Note: A character is a letter if it has a different upper case and lower case
+    static startsWithLetter(text) {
+        const firstChar = text.charAt(0);
+        return firstChar.toLowerCase() != firstChar.toUpperCase();
     }
 
     // buildAhoCorasickDFA(keywords): Builds the DFA for AhoCorasick
